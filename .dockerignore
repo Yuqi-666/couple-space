@@ -10,5 +10,4 @@ npm-debug.log*
 .pnpm-debug.log*
 *.tsbuildinfo
 README.md
-AGENT.md
 AGENTS.md

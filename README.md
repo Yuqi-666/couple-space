@@ -40,7 +40,7 @@
 ├── Dockerfile                  # Next.js standalone 多阶段镜像
 ├── docker-compose.yml          # 一键启动 Next.js + PocketBase
 ├── .env.example                # 环境变量模板
-├── AGENT.md                    # AI Agent 协作指南
+├── AGENTS.md                   # AI Agent 协作指南
 └── README.md
 ```
 
