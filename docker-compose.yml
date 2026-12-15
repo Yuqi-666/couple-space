@@ -1,0 +1,57 @@
+services:
+  pocketbase:
+    build:
+      context: .
+      dockerfile: docker/pocketbase/Dockerfile
+    container_name: couple-space-pocketbase
+    restart: unless-stopped
+    ports:
+      - "${POCKETBASE_PORT:-8090}:8090"
+    volumes:
+      - ./.couple-space/data/pocketbase:/pb/pb_data
+      - ./.couple-space/log/pocketbase:/pb/logs
+      - ./pocketbase/pb_migrations:/pb/pb_migrations
+      - ./pocketbase/pb_hooks:/pb/pb_hooks
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_POCKETBASE_URL: ${NEXT_PUBLIC_POCKETBASE_URL:-http://localhost:8090}
+    container_name: couple-space-web
+    restart: unless-stopped
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      POCKETBASE_URL: http://pocketbase:8090
+      NEXT_PUBLIC_POCKETBASE_URL: ${NEXT_PUBLIC_POCKETBASE_URL:-http://localhost:8090}
+      COUPLE_SPACE_HOME: /app/.couple-space
+    volumes:
+      - ./.couple-space/config:/app/.couple-space/config
+      - ./.couple-space/data:/app/.couple-space/data
+      - ./.couple-space/state:/app/.couple-space/state
+      - ./.couple-space/log/next:/app/.couple-space/log
+      - ./.couple-space/cache:/app/.couple-space/cache
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\"",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
