@@ -58,7 +58,7 @@ couple-space/
      - `pnpm build`
    - 若修改了 `Dockerfile`、`docker/pocketbase/Dockerfile` 或 `docker-compose.yml`，须运行 `docker compose config -q` 验证配置语法。
 4. **Git 规范**：
-   - 默认主分支为 `main`，远程仓库为 `https://github.com/Yuqi-666/couple-space.git`。
+   - 默认主分支为 `main`，远程仓库为 `git@github.com:Yuqi-666/couple-space.git`。
    - 保持提交聚焦，勿提交 `.env`（仅维护 `.env.example`）或 `.couple-space` 运行时文件。
 
 <!-- BEGIN:nextjs-agent-rules -->
